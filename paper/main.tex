@@ -1,0 +1,306 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\decimalpoint
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[authoryear,round]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\onehalfspacing
+\captionsetup{font=small,labelfont=bf}
+
+% Marca visible para lo que falta completar
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[COMPLETAR: #1]}}}
+
+% Números generados por code/event_study.py
+\input{tables/macros.tex}
+\input{tables/macros_lp.tex}
+
+\title{\textbf{¿Creen los mercados en la IA transformadora? \\ Evidencia de tasas reales de EE.UU. alrededor de lanzamientos de modelos de IA}\thanks{Usé IA (Claude, de Anthropic) como asistente de investigación y editor: para buscar literatura y fechas de lanzamientos, escribir y depurar el código en Python, y mejorar la redacción y la estructura del borrador. La pregunta, el diseño empírico, la interpretación de los resultados y las conclusiones son míos, y puedo explicar cada resultado. }}
+\author{Ludmila Ower \\[4pt] \small UCEMA --- Maestría en Economía \\ \small Macro III, Primavera 2026}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Si los mercados esperaran una IA transformadora, las tasas de interés reales de largo plazo deberían subir, por la ecuación de Euler. Chow, Halperin y Mazlish (2024) sostienen que las tasas reales son bajas y que, por lo tanto, el mercado no descuenta ese escenario. Evalúo la pregunta con noticias en lugar de niveles: estudio el comportamiento de los rendimientos de los bonos indexados del Tesoro de EE.UU. (TIPS) alrededor de \nEvAll{} lanzamientos de modelos de IA entre noviembre de 2022 y diciembre de 2025, mediante proyecciones locales \citep{jorda2005} que aíslan el lanzamiento de las decisiones de la Fed, de las publicaciones macroeconómicas y de los balances corporativos, con errores estándar robustos (Newey-West). Además replico el ejercicio de Andrews y Farboodi (2025) para 2023--2024 y lo extiendo a 2025. Con controles, la tasa TIPS a 10 años cae unos \lpHTwoBeta{} pb a los tres días del lanzamiento (error estándar \lpHTwoSe{}) y unos \lpHFiveBeta{} pb a los seis; no sube, de modo que la evidencia no respalda la predicción de Chow, Halperin y Mazlish. La caída no se explica por la inflación esperada, no es mayor en los vencimientos largos y empieza antes de la fecha del lanzamiento, por lo que no se la puede atribuir con claridad a los modelos.
+\end{abstract}
+
+\section{Introducción}
+
+Cuando sale un modelo de inteligencia artificial (IA) nuevo, la discusión suele concentrarse en lo que el modelo puede hacer. Pero hay otra pregunta, más cercana a la macroeconomía: ¿cambia lo que los inversores esperan sobre el futuro de la economía? Si la IA fuera a acelerar de manera radical el crecimiento, o a poner en riesgo la supervivencia de la humanidad, los agentes querrían ahorrar menos hoy. Con menos ahorro disponible, la tasa de interés real de equilibrio tendría que subir. Esa es la lógica que desarrollan \citet{chow2024}: bajo preferencias estándar, tanto el escenario de crecimiento explosivo como el de riesgo existencial implican tasas reales altas. Como las tasas reales de largo plazo observadas son bajas, los autores concluyen que el mercado no está descontando una IA transformadora en el horizonte de las próximas décadas. Su argumento es en niveles: compara la tasa real observada con la que implicaría un mundo de IA transformadora.
+
+Mi pregunta es complementaria y más acotada: \textbf{¿suben las tasas reales de largo plazo en los días en que sale un modelo de IA importante?} Un test en niveles depende de supuestos sobre la tasa ``normal''. Un test con noticias, en cambio, usa la variación de alta frecuencia: si cada lanzamiento trae información sobre el ritmo del progreso técnico, y el mercado toma en serio las consecuencias macroeconómicas de ese progreso, la tasa real debería moverse en ese momento.
+
+Mi creencia previa, siguiendo a \citet{chow2024}, es que la tasa real debería \emph{subir}. Sin embargo, la evidencia más cercana apunta en otra dirección. \citet{andrews2025} estudian rendimientos del Tesoro alrededor de 15 lanzamientos de modelos de cinco laboratorios en 2023 y 2024, y encuentran \emph{caídas} de los rendimientos de largo plazo, de más de 12 puntos básicos en una ventana de tres semanas, tanto en bonos nominales como en TIPS. Interpretan esto, a través de un modelo simple, como una revisión a la baja de las expectativas de crecimiento, de la probabilidad de escenarios extremos, o de ambas. Por eso la pregunta es genuinamente abierta.
+
+Hago cuatro cosas. Primero, defino el ejercicio sobre \emph{tasas reales} (TIPS a 5, 10 y 30 años), que es lo que predice la teoría, y uso los breakevens de inflación para separar el canal real del inflacionario. Segundo, estimo proyecciones locales \citep{jorda2005} de la tasa sobre una indicadora de lanzamiento, con controles que aíslan el efecto de las decisiones de la Fed, de las publicaciones macroeconómicas y de los balances corporativos; las ventanas cortas de un estudio de eventos clásico \citep{mackinlay1997} quedan como chequeo descriptivo. Tercero, replico la ventana larga de Andrews y Farboodi ($\pm 5$ y $\pm 15$ días hábiles) para sus 17 fechas de 2023--2024. Cuarto, extiendo el análisis a los \nEvEXT{} lanzamientos de 2025, que es una prueba fuera de muestra de esos resultados. Mi contribución es modesta: es una réplica con extensión y una variante de diseño, no un hallazgo nuevo sobre la teoría. En síntesis, no encuentro que las tasas reales suban cuando sale un modelo de IA; encuentro, en cambio, una caída de unos 5 pb que ya se insinúa antes del lanzamiento.
+
+El resto del trabajo se organiza así. La sección 2 presenta el marco conceptual y las predicciones. La sección 3 describe los datos y la sección 4 la estrategia empírica. La sección 5 muestra los resultados, la sección 6 discute las limitaciones y la sección 7 concluye.
+
+\section{Marco conceptual}
+
+Consideremos un agente representativo con utilidad CRRA y coeficiente de aversión relativa al riesgo $\gamma$, factor de descuento $\beta = e^{-\rho}$ y consumo con crecimiento esperado $g$. La ecuación de Euler implica que la tasa real libre de riesgo de largo plazo satisface, aproximadamente,
+\begin{equation}
+r \;\approx\; \rho + \gamma\, g .
+\label{eq:euler}
+\end{equation}
+Si además existe una probabilidad anual $\delta$ de que llegue una fecha $T$ después de la cual los activos dejan de importar para la utilidad, la tasa real se vuelve
+\begin{equation}
+r \;\approx\; \rho + \delta + \gamma\, g .
+\label{eq:euler_doom}
+\end{equation}
+\citet{jones2024} muestra que tanto el escenario de ``catástrofe'' (la IA no alineada destruye a la humanidad) como el de ``abundancia'' (el crecimiento es tan rápido que el consumo deja de ser un bien escaso) hacen que el consumo adicional valga cada vez menos, de modo que $T$ se interpreta como la fecha en que ocurre cualquiera de los dos. \citet{chow2024} explotan esta observación: un aumento de $g$ o de $\delta$ eleva $r$. Para el horizonte de 30 a 50 años, las tasas reales observadas serían mucho más altas si el mercado asignara una probabilidad alta a cualquiera de los dos escenarios.
+
+Para estudiar noticias, tomo la ecuación \eqref{eq:euler_doom} en diferencias. Un lanzamiento que revela información sobre el ritmo del progreso técnico puede mover $g$, $\delta$ o ambos. De aquí salen dos predicciones, que no son mutuamente excluyentes:
+\begin{itemize}
+\item \textbf{H1 (hipótesis de Chow et al.):} si el lanzamiento acerca el escenario de IA transformadora ($\uparrow g$ o $\uparrow \delta$), la tasa real sube: $\Delta r > 0$.
+\item \textbf{H2 (lectura de Andrews y Farboodi):} si los lanzamientos llevan al mercado a revisar a la baja las expectativas de crecimiento o la probabilidad de escenarios extremos, la tasa real cae: $\Delta r < 0$.
+\end{itemize}
+Dos aclaraciones. Primero, con las preferencias de la ecuación \eqref{eq:euler_doom} no es posible distinguir catástrofe de abundancia: ambas operan por $\delta$. Segundo, el test sólo identifica el \emph{signo promedio} de la revisión de creencias en los días elegidos, no el nivel de las creencias. Un resultado nulo, es decir, ningún movimiento sistemático, sería compatible con que el mercado no aprende nada macroeconómico de estos lanzamientos, o con que lo que aprende es heterogéneo y se compensa.
+
+\section{Datos}
+
+\paragraph{Tasas de interés.} Uso series diarias de la Reserva Federal publicadas en FRED (Federal Reserve Bank of St.\ Louis): los rendimientos de bonos del Tesoro indexados por inflación (TIPS) a vencimiento constante de 5, 10 y 30 años (series \texttt{DFII5}, \texttt{DFII10}, \texttt{DFII30}), que miden la tasa real; el rendimiento nominal a 10 años (\texttt{DGS10}); y el breakeven de inflación a 10 años (\texttt{T10YIE}), que es la diferencia entre el rendimiento nominal y el real \citep{fred,t10yie}. La muestra va desde 2022 hasta el \lastDate{}. Descargué las series el 3 de diciembre de 2026. Las series se miden en puntos porcentuales; en las tablas reporto cambios en puntos básicos (pb).
+
+\paragraph{Eventos.} Defino como evento el lanzamiento de un modelo insignia de los cinco laboratorios que \citet{andrews2025} identifican como líderes (OpenAI, Anthropic, Google DeepMind, xAI y DeepSeek). Para 2023--2024 uso exactamente las fechas de su Tabla 1 (18 lanzamientos en 17 fechas, porque dos coinciden el 14/03/2023). Agrego el lanzamiento de ChatGPT (30/11/2022), que ellos no incluyen y que es el punto de partida de la discusión pública sobre IA generativa. Para 2025 aplico el mismo criterio y obtengo \nEvEXT{} fechas. En total son \nEvAll{} fechas únicas, listadas en el Apéndice. Fechas cercanas entre sí, como las de febrero de 2025, generan ventanas largas superpuestas; lo discuto en la sección 6.
+
+\paragraph{Días de la Fed.} Las decisiones de política monetaria mueven las tasas reales de manera muy fuerte y no tienen relación con la IA. Tomo las fechas de las reuniones del FOMC del calendario oficial de la Reserva Federal. En las ventanas cortas, descarto cualquier ventana (de evento o de placebo) que incluya un día de decisión del FOMC.
+
+\paragraph{Otras noticias que mueven las tasas.} La Fed no es la única fuente de ruido. Controlo también por las fechas de publicación del índice de precios al consumidor (IPC) y del informe de empleo, tomadas del calendario de la Oficina de Estadísticas Laborales (BLS), por las fechas de los balances trimestrales de Nvidia, Microsoft, Alphabet, Meta, Amazon y Apple, tomadas de sus comunicados de resultados, y por el anuncio de aranceles del 2 de abril de 2025 (anunciado después del cierre y registrado el 3 de abril). Cuando una empresa informa después del cierre del mercado, registro el día hábil siguiente, que es cuando el mercado reacciona. Trece de los 28 lanzamientos tienen alguna de estas fechas dentro de su ventana de tres días, lo que muestra por qué el control importa. Verifiqué las fechas de Microsoft y de dos balances de Nvidia en los comunicados de resultados; las restantes provienen de los calendarios habituales de las empresas y no pude confirmarlas una por una. Por eso, en la sección de robustez muestro que el resultado es casi idéntico sin el control de balances.
+
+\paragraph{Descripción.} La Figura~\ref{fig:motivacion} muestra la evolución de las tasas reales desde mediados de 2022. Las tasas de largo plazo subieron con fuerza durante el ciclo de ajuste monetario de 2022--2023, y desde entonces se mueven en un rango más estrecho. Los lanzamientos (líneas verticales) están repartidos a lo largo de todo el período, sin una concentración obvia en episodios particulares de la política monetaria.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig1_motivacion.pdf}
+\caption{Rendimientos de los bonos indexados del Tesoro de EE.UU. (TIPS) y fechas de lanzamientos de modelos de IA. \emph{Fuente:} FRED (series DFII5, DFII10, DFII30) y elaboración propia.}
+\label{fig:motivacion}
+\end{figure}
+
+\section{Estrategia empírica}
+
+\subsection{Proyecciones locales (especificación principal)}
+
+Para medir cuánto cambia la tasa $h$ días después de un lanzamiento, estimo una proyección local \citep{jorda2005}: una regresión distinta para cada horizonte $h=-15,\dots,15$ (en días hábiles), la misma ventana de $\pm15$ días de \citet{andrews2025},
+\begin{equation}
+y_{t+h}-y_{t-1} \;=\; \alpha_h + \beta_h\,E_t + \sum_{k}\theta_{k,h}\,N^{k}_{t,h} + \lambda_h\,M_{t,h} + \sum_{j=1}^{5}\phi_{j,h}\,\Delta y_{t-j} + u_{t,h},
+\label{eq:lp}
+\end{equation}
+donde $y$ es el rendimiento (en pb), $E_t$ vale 1 si en el día $t$ se lanzó un modelo de IA y 0 en caso contrario, $N^{k}_{t,h}$ cuenta los días del tipo $k$ (decisión del FOMC, publicación del IPC, informe de empleo, balances de grandes empresas) dentro de la ventana $[t,t+h]$, $M_{t,h}$ cuenta los \emph{otros} lanzamientos dentro de $(t,t+h]$ y $\Delta y_{t-j}$ son cambios diarios previos de la tasa. El coeficiente $\beta_h$ es la respuesta acumulada de la tasa a un lanzamiento, y la secuencia $\{\beta_h\}$ es la ``función de impulso-respuesta''. Los horizontes negativos ($h\le-2$) sirven de chequeo: si la tasa ya se estaba moviendo antes del lanzamiento, hay anticipación o filtración. \citet{andrews2025} encuentran caídas que empiezan unos siete días hábiles antes, y esta especificación permite ver si persisten una vez controlados los demás eventos.
+
+La clave para aislar el shock es que los controles se miden \emph{dentro de la misma ventana} que la variable dependiente. Si una reunión de la Fed cae entre $t$ y $t+h$, el cambio de la tasa en esa ventana incluye su efecto, y el control $N^{\text{FOMC}}_{t,h}$ lo absorbe. Lo mismo vale para el IPC, el empleo y los balances. Incluir $M_{t,h}$ evita que los días previos a otro lanzamiento, cuya ventana ya contiene ese lanzamiento, contaminen el grupo de comparación. El supuesto de identificación es que, condicional a estos controles, la fecha de lanzamiento es independiente de otras noticias que muevan la tasa.
+
+La inferencia usa errores estándar de Newey y West con $h+1$ rezagos, porque los cambios acumulados de ventanas superpuestas están correlacionados \citep{montiel2021}. Como hay pocos eventos, los intervalos de confianza se interpretan con cautela.
+
+\subsection{Ventanas cortas (descriptivo)}
+
+Sea $y_t$ el rendimiento de una serie en el día hábil $t$, medido en pb, y sea $\mathcal{E}$ el conjunto de $K$ días de evento. Si el modelo se lanza durante el día, su información queda incorporada en el cierre de ese día; si se lanza fuera del horario de mercado, queda incorporada en el cierre siguiente. Para absorber esa incertidumbre sobre la hora uso ventanas de $w \in \{1,2,3\}$ días:
+\begin{equation}
+\Delta_w(t) \;=\; y_{t+w-1} - y_{t-1}.
+\label{eq:delta}
+\end{equation}
+Calculo dos estadísticos sobre los eventos: el cambio medio $M_w = \tfrac{1}{K}\sum_{t\in\mathcal{E}} \Delta_w(t)$, que captura si hay una dirección sistemática (H1 y H2), y el cambio absoluto medio $A_w = \tfrac{1}{K}\sum_{t\in\mathcal{E}} |\Delta_w(t)|$, que captura si las tasas se mueven más de lo normal, sin importar la dirección.
+
+\subsection{Inferencia por permutación (ventanas cortas y réplica)}
+
+Las ventanas cortas y la réplica de \citet{andrews2025} no incluyen controles, y para poder comparar uso su mismo test. Las proyecciones locales de la sección anterior no lo usan: su inferencia se basa en los errores estándar de Newey y West.
+
+Con tan pocos eventos, una aproximación normal es poco confiable, y los cambios de tasas no son normales ni homocedásticos. Siguiendo a \citet{andrews2025}, evalúo la significatividad con un test de permutación. El supuesto es que las fechas de lanzamiento son tan buenas como aleatorias respecto de otras noticias macroeconómicas: los lanzamientos responden al calendario técnico de los laboratorios y no al de los mercados. Bajo la hipótesis nula de que los lanzamientos no tienen efecto, los días de evento no se distinguen de cualquier otro día. Por lo tanto, sorteo $B=10{,}000$ conjuntos de $K$ días placebo del mismo período (sin reposición, sin días de evento y sin ventanas que incluyan un día de la Fed), calculo $M_w$ y $A_w$ en cada uno, y comparo. El valor $p$ de $M_w$ es bilateral; el de $A_w$ es unilateral, porque la pregunta es si hay \emph{más} movimiento que de costumbre.
+
+\subsection{Regresión de días de evento}
+
+Como chequeo, estimo por MCO sobre todos los días de la muestra
+\begin{equation}
+\Delta y_t \;=\; \alpha + \sum_{j=0}^{2}\beta_j\, E_{t-j} + \varphi\,\text{FOMC}_t + u_t ,
+\label{eq:reg}
+\end{equation}
+donde $\Delta y_t = y_t - y_{t-1}$ es el cambio diario en pb, $E_t$ es una indicadora de día de evento y $\text{FOMC}_t$ es una indicadora de día de decisión de la Fed. Los errores estándar son robustos a heterocedasticidad (HC1). Los coeficientes $\beta_0,\beta_1,\beta_2$ miden el cambio promedio en el día del evento y en los dos siguientes.
+
+\subsection{Ventanas largas (réplica)}
+
+Para comparar con \citet{andrews2025}, calculo también el cambio en rendimientos entre $t-5$ y $t+5$, y entre $t-15$ y $t+15$, y grafico la trayectoria $y_{t+s}-y_{t-15}$ para $s=-14,\dots,15$, con bandas de 90\% y 95\% construidas con 5,000 sorteos placebo. Hago el ejercicio por separado para la muestra de réplica (2023--2024), la de extensión (2025) y la combinada.
+
+\subsection{Reales, nominales e inflación esperada}
+
+El rendimiento nominal es, aproximadamente, la suma de la tasa real y el breakeven de inflación. Aplico las mismas ventanas a las tres series. Si hubiera un movimiento en la tasa nominal que no se refleja en la real, el canal sería la inflación esperada y no el crecimiento real.
+
+\section{Resultados}
+
+\paragraph{Proyecciones locales.} La Figura~\ref{fig:lp} muestra la respuesta acumulada de la tasa TIPS a 10 años a un lanzamiento, sin controles (izquierda) y con controles (derecha). Con controles, el cambio acumulado es de \lpHZeroBeta{} pb el día del lanzamiento ($h=0$; error estándar \lpHZeroSe{}), de \lpHTwoBeta{} pb a los tres días ($h=2$; error estándar \lpHTwoSe{}) y de \lpHTenBeta{} pb a los diez días hábiles ($h=10$; error estándar \lpHTenSe{}). Sin controles, el valor en $h=0$ es de \lpNoHZeroBeta{} pb. La Tabla~\ref{tab:lp} muestra los resultados para todas las series, y la Tabla~\ref{tab:lpmuestras} del Apéndice los separa por muestra (réplica 2023--2024 y extensión 2025). Los controles casi no cambian el resultado: sin ellos el valor en $h=2$ es de \lpNoHTwoBeta{} pb, contra \lpHTwoBeta{} pb con ellos. La caída es significativa al 5\% con errores Newey-West en $h=2$ y $h=5$, pero el test de permutación de la Tabla~\ref{tab:placebo} es menos favorable en $h=5$ ($p=0{,}061$) y en $h=10$ ($p=0{,}19$). Hay además una pre-tendencia: en $h\le-2$ los coeficientes son positivos (por ejemplo, $+6{,}2$ pb en $h=-7$ con error estándar $2{,}1$), es decir, la tasa estaba más alta antes del lanzamiento y ya venía cayendo. Eso es lo que reportan \citet{andrews2025} y limita una lectura causal.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_lp.pdf}
+\caption{Respuesta acumulada de la tasa TIPS a 10 años a un lanzamiento de modelo de IA (pb), ecuación \eqref{eq:lp}. La línea roja es $\hat\beta_h$ y el área rosa es el intervalo de confianza de 90\% (Newey-West). \emph{Fuente:} FRED y elaboración propia.}
+\label{fig:lp}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\input{tables/tab_lp.tex}
+\caption{Proyecciones locales con controles, todas las series y todos los lanzamientos. $\hat\beta_h$ en pb, con errores estándar Newey-West entre paréntesis. $^{*}$ $p<0.10$, $^{**}$ $p<0.05$ (normal asintótica). \emph{Fuente:} FRED y elaboración propia.}
+\label{tab:lp}
+\end{table}
+
+\paragraph{Ventanas cortas y ventana larga (chequeos).} Como chequeo descriptivo, la Tabla~\ref{tab:short} del Apéndice muestra el cambio medio en ventanas de uno a tres días, excluyendo las que incluyen una decisión de la Fed. Para la tasa TIPS a 10 años, el cambio medio a tres días es de \shortALLWThreeMean{} pb, con un valor $p$ de permutación de \shortALLWThreeP{} ($N=\shortALLWThreeN{}$). La Figura~\ref{fig:eventstudy} del Apéndice replica la ventana larga de Andrews y Farboodi: entre $t-15$ y $t+15$, el cambio es de \longAFMean{} pb en la muestra 2023--2024 ($p=\longAFP{}$), de \longEXTMean{} pb en 2025 ($p=\longEXTP{}$) y de \longALLMean{} pb con todos los eventos ($p=\longALLP{}$). La Figura~\ref{fig:porevento} muestra el cambio a tres días en cada lanzamiento: en \nUp{} de \nValid{} eventos la tasa subió. La Tabla~\ref{tab:long} reporta todos los vencimientos y la inflación esperada.
+
+\paragraph{Regresión.} La Tabla~\ref{tab:reg} del Apéndice presenta los coeficientes de la ecuación \eqref{eq:reg}. Para la tasa TIPS a 10 años, $\hat\beta_0=-1{,}3$, $\hat\beta_1=-1{,}8$ y $\hat\beta_2=-1{,}5$ pb, ninguno significativo al 5\%; todos son negativos, en línea con las proyecciones locales. En el breakeven los coeficientes son positivos y pequeños ($+0{,}2$, $+0{,}7$ y $+0{,}2$ pb) y no se distinguen de cero. En los días de FOMC la tasa cae unos $3{,}7$ pb, lo que confirma la importancia de controlar por la Fed.
+
+\paragraph{Interpretación.} La evidencia es compatible con H2 y no con H1: la tasa real no sube, y la caída de unos 5 pb tiene el signo que encuentran \citet{andrews2025}. La magnitud es pequeña frente a la volatilidad diaria de la tasa. Hay tres razones para no leerla como un efecto causal de los lanzamientos. Primero, la caída empieza antes del evento (pre-tendencia). Segundo, no es mayor en el vencimiento más largo ($-6{,}0$ pb a 5 años, $-3{,}9$ a 30), como esperaría un cambio en la incertidumbre de largo plazo. Tercero, la inflación esperada no se mueve ($+0{,}7$ pb), de modo que el movimiento es real, pero puede reflejar revisiones a la baja del crecimiento o aversión al riesgo (compra de refugio) en los días de noticias tecnológicas, por ejemplo el 27/01/2025, y no es posible separar esos canales con estos datos. La réplica de la ventana larga de $\pm15$ días da $-6{,}6$ pb en 2023--2024 y $-2{,}3$ pb en 2025: el signo persiste, pero ninguno es significativo ($p=0{,}43$ y $p=0{,}75$; con las 28 fechas, $p=0{,}21$).
+
+\section{Discusión y limitaciones}
+
+Los resultados son preliminares y hay varias razones para interpretarlos con cautela.
+
+\paragraph{Pocos eventos y poder estadístico.} Con alrededor de 28 fechas, los tests tienen poco poder para detectar efectos de pocos puntos básicos, dado que la desviación diaria típica de una tasa TIPS a 10 años es de varios puntos básicos. Un resultado no significativo no demuestra que no haya efecto.
+
+\paragraph{Qué es una noticia.} Un lanzamiento es una noticia imperfecta: puede haber filtraciones anteriores, acceso temprano a expertos o anuncios previos, de modo que la información llegue al mercado antes de la fecha oficial \citep{andrews2025}. Además, no todos los lanzamientos son igual de sorprendentes. Tratarlos con igual peso reduce la señal. Medir la ``sorpresa'' de cada modelo (por ejemplo, por el salto en un ranking de desempeño) es una extensión natural.
+
+\paragraph{Otras noticias el mismo día.} Controlo por la Fed, el IPC, el empleo, los balances de seis grandes tecnológicas y los aranceles de 2025, pero quedan noticias que no observo (por ejemplo, subastas del Tesoro, discursos de funcionarios de la Fed o eventos geopolíticos). El supuesto de que las fechas son ``como aleatorias'' condicional a los controles las trata como ruido. Además, algunas fechas están muy cerca entre sí (por ejemplo, las del 24 y 27 de febrero de 2025), por lo que sus ventanas largas se solapan y los eventos no son estrictamente independientes.
+
+\paragraph{Canal de aversión al riesgo.} Un lanzamiento importante puede acompañar movimientos en acciones tecnológicas, y ese movimiento puede producir un traslado de portafolios hacia bonos del Tesoro que baja los rendimientos sin que el mercado haya cambiado sus expectativas de crecimiento o de riesgo existencial. El diseño no puede aislar ese canal.
+
+\paragraph{Los bonos del Tesoro no son exactamente libres de riesgo.} Los TIPS tienen premios por liquidez y por plazo, y su rendimiento puede reflejar la percepción de riesgo fiscal. Además, el modelo del agente representativo con mercados completos es una simplificación fuerte.
+
+\paragraph{Aranceles de 2025.} El año 2025 incluye shocks de política comercial, como los anuncios de aranceles de abril, que movieron los rendimientos del Tesoro. \citet{andrews2025} terminan su muestra en 2024 por una razón parecida. Mis controles no los capturan directamente. El anuncio del 2 de abril de 2025 (después del cierre) quedó registrado el 3 de abril en \texttt{data/controls.csv}, con tipo \texttt{ARANCELES}.
+
+\paragraph{Descomposición estructural.} No estimo la descomposición de \citet{andrews2025}, que separa cambios en el crecimiento esperado, en la probabilidad de ``doom'' o ``bliss'' y en la incertidumbre usando tasas forward. En su lugar comparo el efecto entre plazos (TIPS a 5, 10 y 30 años), que es una versión reducida de ese ejercicio: si el efecto crece con el plazo, apunta a incertidumbre sobre el crecimiento; si es parejo, apunta a crecimiento esperado o a la probabilidad de escenarios extremos. Replicar la descomposición con una curva de tasas reales de cupón cero es una extensión natural.
+
+\paragraph{Elección de eventos.} Sigo un criterio objetivo (modelos insignia de cinco laboratorios), pero es discutible, y distintos criterios pueden dar resultados distintos. La Tabla~\ref{tab:robustez} del Apéndice muestra que el resultado no depende de un evento: sin ChatGPT, sin o1 ni DeepSeek R1, con DeepSeek R1 el 27/01/2025 o quedándome con un solo lanzamiento por grupo cercano, la caída en $h=2$ se mantiene entre $-3{,}4$ y $-5{,}3$ pb.
+
+\section{Conclusión}
+
+Estudio si las tasas reales de largo plazo de EE.UU. reaccionan cuando sale un modelo de IA importante, como test con noticias del argumento de \citet{chow2024} de que los mercados no esperan una IA transformadora. Las tasas reales no suben en los días de lanzamientos importantes de modelos de IA: con controles, la TIPS a 10 años cae unos 5 pb en la semana posterior (significativo al 5\% con errores Newey-West y con permutación en $h=2$, al límite en $h=5$), sin cambios en la inflación esperada. Esto no respalda H1 y es compatible con H2. Pero la caída empieza antes del lanzamiento y no es mayor en los vencimientos largos, así que no la interpreto como efecto causal de los modelos. La evidencia es preliminar: pocos eventos, información que llega antes de las fechas oficiales y múltiples canales posibles.
+
+Para responder mejor la pregunta harían falta, primero, datos intradiarios de rendimientos, que permiten medir la reacción en minutos y no en días, y así separar el efecto de los lanzamientos del resto de las noticias; segundo, una medida de la sorpresa de cada lanzamiento; tercero, el comportamiento simultáneo de acciones tecnológicas y no tecnológicas, para distinguir el canal de crecimiento del de aversión al riesgo; y cuarto, evidencia de otros países y de otros activos de largo plazo, como la curva de tasas forward. Estas son las direcciones que seguiría en una versión posterior.
+
+\paragraph{Replicabilidad.} El código y los datos para reproducir todas las tablas y figuras están disponibles en \url{https://github.com/Lower15/ia-transformadora-tips}. Los datos se descargaron de FRED (https://fred.stlouisfed.org) y las fechas de las reuniones del FOMC del sitio de la Reserva Federal (https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm).
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+
+\bibitem[Andrews y Farboodi(2025)]{andrews2025}
+Andrews, I. y Farboodi, M. (2025). \emph{Pricing Transformative AI}. Documento de trabajo, MIT, versión del 21 de julio de 2025.
+
+\bibitem[Board of Governors(2026)]{fred}
+Board of Governors of the Federal Reserve System (US). Market Yield on U.S.\ Treasury Securities at 5-, 10- y 30-Year Constant Maturity, Quoted on an Investment Basis, Inflation-Indexed [DFII5, DFII10, DFII30]; Market Yield on U.S.\ Treasury Securities at 10-Year Constant Maturity [DGS10]. Obtenidas de FRED, Federal Reserve Bank of St.\ Louis, https://fred.stlouisfed.org. Consulta: 3 de diciembre de 2026.
+
+\bibitem[Chow et al.(2024)]{chow2024}
+Chow, T., Halperin, B. y Mazlish, J. Z. (2024). \emph{Transformative AI, existential risk, and real interest rates}. Documento de trabajo.
+
+\bibitem[Federal Reserve Bank of St.\ Louis(2026)]{t10yie}
+Federal Reserve Bank of St.\ Louis. 10-Year Breakeven Inflation Rate [T10YIE]. Obtenida de FRED, https://fred.stlouisfed.org/series/T10YIE.
+
+\bibitem[Jones(2024)]{jones2024}
+Jones, C. I. (2024). The AI dilemma: Growth versus existential risk. \emph{American Economic Review: Insights}, 6(4), 575--590.
+
+\bibitem[Jord\`a(2005)]{jorda2005}
+Jordà, Ò. (2005). Estimation and inference of impulse responses by local projections. \emph{American Economic Review}, 95(1), 161--182.
+
+\bibitem[MacKinlay(1997)]{mackinlay1997}
+MacKinlay, A. C. (1997). Event studies in economics and finance. \emph{Journal of Economic Literature}, 35(1), 13--39.
+
+\bibitem[Montiel Olea y Plagborg-M{\o}ller(2021)]{montiel2021}
+Montiel Olea, J. L. y Plagborg-Møller, M. (2021). Local projection inference is simpler and more robust than you think. \emph{Econometrica}, 89(4), 1789--1823.
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Apéndice}
+
+\subsection{Resultados adicionales}
+
+\begin{table}[h]
+\centering
+\small
+\input{tables/tab_lp_muestras.tex}
+\caption{Proyecciones locales con controles, TIPS a 10 años, por muestra. Errores estándar Newey-West entre paréntesis. $^{*}$ $p<0.10$, $^{**}$ $p<0.05$.}
+\label{tab:lpmuestras}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\input{tables/tab_short.tex}
+\caption{Cambio en rendimientos alrededor de lanzamientos de modelos de IA, ventanas de 1 a 3 días. Cambios en puntos básicos entre el cierre de $t-1$ y el cierre de $t+w-1$. Los valores $p$ vienen de 10,000 sorteos de días placebo del mismo período; el de $\Delta$ es bilateral y el de $|\Delta|$ es unilateral. $^{*}$ $p<0.10$, $^{**}$ $p<0.05$. Se excluyen ventanas con decisión del FOMC. \emph{Fuente:} FRED y elaboración propia.}
+\label{tab:short}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_event_study.pdf}
+\caption{Cambio de la tasa TIPS a 10 años respecto de $t-15$ (pb), promedio entre eventos (línea roja). La línea gris punteada es la media de los sorteos placebo; las bandas sombreadas contienen el 90\% y el 95\% de los sorteos. \emph{Fuente:} FRED y elaboración propia.}
+\label{fig:eventstudy}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig3_por_evento.pdf}
+\caption{Cambio de la tasa TIPS a 10 años en tres días (pb) alrededor de cada lanzamiento. La banda gris va del percentil 5 al 95 del cambio a tres días en días normales. Se omiten los eventos cuya ventana incluye una decisión de la Fed. \emph{Fuente:} FRED y elaboración propia.}
+\label{fig:porevento}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\small
+\input{tables/tab_short_muestras.tex}
+\caption{Ventanas cortas, TIPS a 10 años, por muestra. Mismas definiciones que en la Tabla~\ref{tab:short}. Los días placebo se sortean del período de cada muestra (2023--2024 para la réplica, 2025 para la extensión).}
+\label{tab:muestras}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\input{tables/tab_long.tex}
+\caption{Ventanas largas: cambio entre $t-5$ y $t+5$ y entre $t-15$ y $t+15$ (pb), por muestra y serie. Valores $p$ bilaterales con 5,000 sorteos placebo. $^{*}$ $p<0.10$, $^{**}$ $p<0.05$.}
+\label{tab:long}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\input{tables/tab_reg.tex}
+\caption{Regresión de días de evento, ecuación \eqref{eq:reg}. Variable dependiente: cambio diario (pb). Errores estándar robustos (HC1) entre paréntesis. $^{*}$ $p<0.10$, $^{**}$ $p<0.05$.}
+\label{tab:reg}
+\end{table}
+
+\subsection{Eventos utilizados}
+
+\small
+\input{tables/tab_events.tex}
+\normalsize
+
+\begin{table}[h]
+\centering
+\caption{Test placebo de las proyecciones locales (TIPS 10 años, con controles). Valor $p$ de permutación: 2,000 sorteos de 28 días placebo, bilateral. La última columna es la proporción de rechazos al 5\% del test $t$ con errores Newey-West en días placebo (debería ser 0,05). \emph{Fuente:} FRED y elaboración propia.}
+\label{tab:placebo}
+\small
+\input{tables/tab_placebo.tex}
+\normalsize
+\end{table}
+
+\subsection{Robustez}
+La Tabla~\ref{tab:robustez} reporta $\hat\beta_h$ con errores Newey-West (entre paréntesis) para la tasa TIPS a 10 años bajo distintas especificaciones. El resultado es estable: la caída en $h=2$ va de $-3{,}4$ a $-5{,}3$ pb en todos los casos, y no depende del control de balances, cuyas fechas no pude verificar todas.
+
+\begin{table}[h]
+\centering
+\caption{Robustez de las proyecciones locales, TIPS a 10 años. $\hat\beta_h$ en pb con errores estándar Newey-West entre paréntesis. \emph{Fuente:} FRED y elaboración propia.}
+\label{tab:robustez}
+\small
+\input{tables/tab_robustez.tex}
+\normalsize
+\end{table}
+
+\end{document}

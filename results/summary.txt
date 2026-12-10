@@ -1,0 +1,6 @@
+Datos FRED hasta 2025-12-31.  Eventos únicos: 28.
+[Ventana 3d, DFII10, todos] Δ medio = -2.9 pb (p=0.086), |Δ| medio = 6.9 pb (p=0.353), N=28
+[Ventana ±15d, DFII10, AF] Δ medio = -6.6 pb (p=0.434), N=17
+[Ventana ±15d, DFII10, EXT] Δ medio = -2.3 pb (p=0.748), N=10
+[Ventana ±15d, DFII10, ALL] Δ medio = -5.9 pb (p=0.206), N=28
+[Por evento, 3d, DFII10] eventos con Δ>0: 14 de 28
