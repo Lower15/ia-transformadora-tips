@@ -1,6 +1,6 @@
 # ¿Los mercados creen en la IA transformadora? — Proyecto final Macro III (UCEMA)
 
-Paquete de replicación + paper en LaTeX. Los resultados (tablas y figuras) se regeneran corriendo el código sobre datos de FRED (descargados el 3/12/2026).
+Paquete de replicación y paper en LaTeX. Los resultados (tablas y figuras) se regeneran corriendo el código sobre datos de FRED (descargados el 3/12/2026).
 
 ## Cómo correrlo
 
@@ -33,11 +33,11 @@ La Fed ya está en `data/fomc.csv`. En `data/controls.csv` hay 111 fechas:
 |---|---|---|
 | `CPI` | Publicación del IPC (47 fechas, 2022–2025) | **Contrastadas con el calendario del BLS** (bls.gov/schedule/AÑO/home.htm). 2024 y 2025 completas (en 2025 el cierre del gobierno canceló el IPC de octubre; septiembre salió el 24/10 y noviembre el 18/12). 2022 y 2023: todas las que se pudieron ver coinciden; sin ver explícitamente: ago-2022, sep-2022, oct-2022, dic-2022 y ago-2023 |
 | `EMPLEO` | Informe de empleo (47 fechas) | Igual. Sin ver explícitamente: ene-2023, ago-2023, mar-2022, abr-2022, ago-2022, sep-2022, oct-2022, dic-2022 |
-| `BALANCES` | Resultados trimestrales de Nvidia, Microsoft, Alphabet, Meta, Amazon y Apple (69 días distintos, 2022–2025) | Todas informan después del cierre, por eso se registra el día hábil siguiente. **Confirmadas en comunicados oficiales: Microsoft (9 de 16) y Nvidia (27/08/2025 y 19/11/2025).** El resto está cargado de memoria: verificar en los sitios de inversores |
+| `BALANCES` | Resultados trimestrales de Nvidia, Microsoft, Alphabet, Meta, Amazon y Apple (69 días distintos, 2022–2025) | Todas informan después del cierre, por eso se registra el día hábil siguiente. **Confirmadas en comunicados oficiales: Microsoft (9 de 16) y Nvidia (27/08/2025 y 19/11/2025).** El resto proviene de los calendarios habituales de las empresas y no se pudo confirmar una por una; la sección de robustez del paper muestra que el resultado casi no cambia sin este control |
 | `ARANCELES` | Anuncio del 2/04/2025 (después del cierre) | Registrado el 3/04/2025, día de la reacción |
 
 Formato: una fila por fecha (`2025-05-22,BALANCES`). Se puede agregar cualquier tipo nuevo y el código lo toma solo.
 
-## Antes de entregar
+## Compilar el paper
 
-Completar el enlace al repositorio en `paper/main.tex` (sección Replicabilidad) y compilar con pdfLaTeX en Overleaf.
+Subir la carpeta `paper/` completa a Overleaf y compilar con pdfLaTeX.
